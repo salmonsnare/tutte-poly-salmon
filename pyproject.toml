@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tutte-poly-salmon"
+version = "0.1.0"
+description = "Tutte polynomials of finite multigraphs, specializations, and inverse search from a polynomial to example graphs."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{name = "狸の中年"}]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = [
+    "sympy>=1.12",
+    "numpy>=1.24",
+    "networkx>=3.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+docs = [
+    "sphinx>=7.4",
+    "furo>=2024.8.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/salmonsnare/tutte-poly-salmon"
+Documentation = "https://salmonsnare.github.io/tutte-poly-salmon/"
+
+[tool.setuptools.packages.find]
+include = ["tuttepoly*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

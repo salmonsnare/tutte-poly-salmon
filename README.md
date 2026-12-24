@@ -1,2 +1,92 @@
-# tutte-salmon
-Tutte polynomial computations for graphs, with a NetworkX interface and graph search from a given Tutte polynomial.
+# tutte-poly-salmon
+
+tutte-poly-salmon computes Tutte polynomials of finite undirected multigraphs,
+including loops and parallel edges. It returns a SymPy polynomial and an
+integer coefficient matrix, evaluates the usual specializations, and searches
+for example graphs with a prescribed Tutte polynomial.
+
+Requires Python 3.10 or newer. Runtime dependencies are NetworkX, SymPy, and
+NumPy.
+
+## Documentation
+
+- [HTML documentation](https://salmonsnare.github.io/tutte-poly-salmon/)
+
+The sources are in [`docs/`](docs/index.rst). Build them with `bash docs/build.sh`.
+
+## Installation
+
+```bash
+pip install -e .
+pip install -e ".[test]"
+pip install -e ".[docs]"
+```
+
+## Quickstart
+
+```python
+import networkx as nx
+from tuttepoly import tutte_polynomial
+
+result = tutte_polynomial(nx.cycle_graph(5))
+assert str(result.expression) == "x**4 + x**3 + x**2 + x + y"
+assert int(result.coefficients[0, 1]) == 1
+```
+
+The same function accepts `nx.MultiGraph` inputs with loops and parallel edges.
+`algorithm="rank"` uses the subset expansion, and `algorithm="activity"` uses
+spanning-tree activities.
+
+```python
+import networkx as nx
+from tuttepoly import graphs_from_tutte, spanning_tree_count, tutte_polynomial
+
+assert spanning_tree_count(nx.petersen_graph()) == 2000
+found = graphs_from_tutte(tutte_polynomial(nx.cycle_graph(3)).expression, max_vertices=4, max_edges=5)
+assert found.graphs and found.exhaustive
+```
+
+## Comparison
+
+A fuller survey is in [`docs/comparison.rst`](docs/comparison.rst). The table
+records tools that were checked against their documentation or source.
+
+| Tool | Language | Multigraphs and loops | Inverse search | NetworkX interface |
+| --- | --- | --- | --- | --- |
+| NetworkX `tutte_polynomial` | Python | Accepted in NetworkX 3.7 | No | Native |
+| SageMath graph and matroid methods | Python/Sage | Yes for graphs | No | Via conversion |
+| Haggard–Pearce–Royle `tutte` | C++ | Yes | No | No |
+| BHKK `tutte_bhkk` | C | Simple graphs only | No | Wrapper for simple graphs |
+| Mathematica `TuttePolynomial` | Wolfram Language | Yes | No | No |
+| Maple `GraphTheory[TuttePolynomial]` | Maple | Multiplicities as integer weights | No | No |
+| tusc | Python | NetworkX graphs | No | Yes |
+| pyrmathgraphinvariants | Rust/Python | Simple graphs, at most 24 edges | No | Own graph type |
+| tutte-poly-salmon | Python | Yes | Yes, within limits | Yes |
+
+On one Linux x86_64 run with CPython 3.12, deletion-contraction in this
+package and NetworkX 3.7 took about 0.07 s and 1.37 s on the Petersen graph,
+and about 0.10 s and 0.84 s on `K_6`. These timings are machine-specific and
+are not a general speed claim.
+
+## Examples
+
+The scripts in `examples/` cover:
+
+- `basic_computation.py`: NetworkX input, coefficient matrices, and algorithm agreement
+- `specializations.py`: chromatic and flow polynomials, counts, reliability, and duality
+- `inverse_search.py`: graphs recovered from a Tutte polynomial
+- `equivalent_pairs.py`: non-isomorphic graphs with the same Tutte polynomial
+
+Documentation examples are executed by `python docs/check_examples.py`.
+
+## Development
+
+```bash
+pytest -W error
+python docs/check_examples.py
+python -m sphinx -W --keep-going -b html docs docs/_build/html
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
