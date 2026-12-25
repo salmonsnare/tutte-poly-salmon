@@ -1,6 +1,21 @@
 """Tutte polynomials of finite multigraphs, specializations, and inverse search."""
 
-from tuttepoly.compute import tutte_polynomial
+from tuttepoly.cache import TutteCache
+from tuttepoly.compute import evaluate_at, tutte_polynomial
+from tuttepoly.jones import jones_polynomial, mirror_diagram, tait_graph
+from tuttepoly.matroid import matroid_tutte_polynomial, matrix_rank
+from tuttepoly.multivariate import multivariate_tutte
+from tuttepoly.serialize import (
+    from_graph6,
+    from_sparse6,
+    graph_from_json,
+    graph_to_json,
+    polynomial_from_json,
+    polynomial_to_json,
+    to_graph6,
+    to_sparse6,
+)
+from tuttepoly.treewidth import treewidth_decomposition
 from tuttepoly.duality import check_duality, planar_dual
 from tuttepoly.graph import Multigraph, from_networkx, graphs_isomorphic, to_networkx
 from tuttepoly.inverse import (
@@ -8,7 +23,9 @@ from tuttepoly.inverse import (
     InverseSearchResult,
     TutteInvariants,
     graphs_from_tutte,
+    is_tutte_unique,
     read_invariants,
+    tutte_equivalence_classes,
     tutte_equivalent_pairs,
 )
 from tuttepoly.poly import TuttePolynomial
@@ -25,14 +42,33 @@ from tuttepoly.specialize import (
     spanning_tree_count,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "InvalidTuttePolynomial",
     "InverseSearchResult",
     "Multigraph",
     "TutteInvariants",
+    "TutteCache",
     "TuttePolynomial",
+    "evaluate_at",
+    "from_graph6",
+    "from_sparse6",
+    "graph_from_json",
+    "graph_to_json",
+    "is_tutte_unique",
+    "jones_polynomial",
+    "matroid_tutte_polynomial",
+    "matrix_rank",
+    "mirror_diagram",
+    "multivariate_tutte",
+    "polynomial_from_json",
+    "polynomial_to_json",
+    "tait_graph",
+    "to_graph6",
+    "to_sparse6",
+    "treewidth_decomposition",
+    "tutte_equivalence_classes",
     "acyclic_orientation_count",
     "check_duality",
     "chromatic_polynomial",

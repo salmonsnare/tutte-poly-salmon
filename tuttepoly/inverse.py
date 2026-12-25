@@ -232,6 +232,104 @@ def graphs_from_tutte(
     )
 
 
+def tutte_equivalence_classes(
+    max_vertices: int = 5,
+    max_edges: int = 8,
+    multigraphs: bool = True,
+    max_examined: int | None = None,
+) -> list[list[nx.MultiGraph]]:
+    """Return Tutte-equivalence classes of small connected graphs.
+
+    Each class contains one graph for each non-isomorphic graph found with the
+    same Tutte polynomial. Classes are ordered by the coefficient table of
+    that polynomial.
+    """
+    buckets: dict[tuple, list[Multigraph]] = {}
+    examined = 0
+    for n in range(1, max_vertices + 1):
+        max_m = max_edges if multigraphs else min(max_edges, n * (n - 1) // 2)
+        for m in range(0, max_m + 1):
+            generator = (
+                _connected_multigraphs(n, m) if multigraphs else _connected_simple_graphs(n, m)
+            )
+            for graph in generator:
+                if max_examined is not None and examined >= max_examined:
+                    break
+                examined += 1
+                key = tuple(sorted(tutte_polynomial(graph).table().items()))
+                buckets.setdefault(key, []).append(graph)
+    classes = []
+    for key in sorted(buckets):
+        unique: list[Multigraph] = []
+        for graph in buckets[key]:
+            if not _seen(unique, graph):
+                unique.append(graph)
+        classes.append([to_networkx(graph, multigraph=True) for graph in unique])
+    return classes
+
+
+@dataclass
+class TutteUniquenessResult:
+    """Result of a bounded Tutte-uniqueness check."""
+
+    unique: bool
+    exhaustive: bool
+    matches: list
+    message: str
+
+
+def is_tutte_unique(
+    graph,
+    max_vertices: int = 5,
+    max_edges: int = 8,
+    multigraphs: bool = True,
+    max_examined: int | None = None,
+) -> TutteUniquenessResult:
+    """Check whether ``graph`` is Tutte-unique within the search limits.
+
+    Uniqueness is reported as true only when the search is exhaustive and
+    every match is isomorphic to ``graph``.
+    """
+    internal = graph if isinstance(graph, Multigraph) else from_networkx(graph)
+    target = tutte_polynomial(internal)
+    matches: list[Multigraph] = []
+    examined = 0
+    exhaustive = True
+    for n in range(1, max_vertices + 1):
+        max_m = max_edges if multigraphs else min(max_edges, n * (n - 1) // 2)
+        for m in range(0, max_m + 1):
+            generator = (
+                _connected_multigraphs(n, m) if multigraphs else _connected_simple_graphs(n, m)
+            )
+            for candidate in generator:
+                if max_examined is not None and examined >= max_examined:
+                    exhaustive = False
+                    break
+                examined += 1
+                if tutte_polynomial(candidate) == target and not _seen(matches, candidate):
+                    matches.append(candidate)
+            if not exhaustive:
+                break
+        if not exhaustive:
+            break
+    unique = exhaustive and len(matches) == 1 and graphs_isomorphic(matches[0], internal)
+    if not exhaustive:
+        message = (
+            f"Search stopped after examining {examined} graphs; "
+            "uniqueness is not decided within the limits."
+        )
+    elif unique:
+        message = "The graph is Tutte-unique within the exhaustive search limits."
+    else:
+        message = "The graph is not Tutte-unique within the exhaustive search limits."
+    return TutteUniquenessResult(
+        unique=unique,
+        exhaustive=exhaustive,
+        matches=[to_networkx(match, multigraph=True) for match in matches],
+        message=message,
+    )
+
+
 def tutte_equivalent_pairs(
     max_vertices: int = 5,
     max_edges: int = 8,

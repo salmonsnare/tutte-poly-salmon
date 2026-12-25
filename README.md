@@ -34,8 +34,15 @@ assert int(result.coefficients[0, 1]) == 1
 ```
 
 The same function accepts `nx.MultiGraph` inputs with loops and parallel edges.
-`algorithm="rank"` uses the subset expansion, and `algorithm="activity"` uses
-spanning-tree activities.
+`algorithm="rank"` uses the subset expansion, `algorithm="activity"` uses
+spanning-tree activities, and `algorithm="treewidth"` uses a tree
+decomposition. `edge_selector` chooses the deletion-contraction edge, and
+`evaluate_at` evaluates one point without building the coefficient matrix.
+
+Release 0.2.0 also provides a reusable cache, JSON and graph6/sparse6
+serialization, matroid input from a matrix, a multivariate Tutte polynomial,
+the Jones polynomial of an alternating link, Tutte-equivalence classes, and
+the `tuttepoly` command-line interface.
 
 ```python
 import networkx as nx
@@ -63,6 +70,11 @@ records tools that were checked against their documentation or source.
 | pyrmathgraphinvariants | Rust/Python | Simple graphs, at most 24 edges | No | Own graph type |
 | tutte-poly-salmon | Python | Yes | Yes, within limits | Yes |
 
+Release 0.2.0 also includes a command-line interface, graph6 and sparse6
+serialization, matroid input, edge weights, the Jones polynomial of an
+alternating link, and a treewidth algorithm. Those features are described in
+the comparison notes.
+
 On one Linux x86_64 run with CPython 3.12, deletion-contraction in this
 package and NetworkX 3.7 took about 0.07 s and 1.37 s on the Petersen graph,
 and about 0.10 s and 0.84 s on `K_6`. These timings are machine-specific and
@@ -76,6 +88,8 @@ The scripts in `examples/` cover:
 - `specializations.py`: chromatic and flow polynomials, counts, reliability, and duality
 - `inverse_search.py`: graphs recovered from a Tutte polynomial
 - `equivalent_pairs.py`: non-isomorphic graphs with the same Tutte polynomial
+- `release_features.py`: selectors, point evaluation, serialization, matroids,
+  edge weights, the Jones polynomial, and equivalence classes
 
 Documentation examples are executed by `python docs/check_examples.py`.
 

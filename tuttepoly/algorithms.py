@@ -8,31 +8,68 @@ from tuttepoly.graph import Multigraph, canonical_key
 from tuttepoly.poly import poly_add, poly_monomial, poly_mul, poly_one
 
 
-def deletion_contraction(graph: Multigraph) -> dict[tuple[int, int], int]:
+def deletion_contraction(
+    graph: Multigraph,
+    edge_selector=None,
+    cache=None,
+) -> dict[tuple[int, int], int]:
     """Compute the Tutte polynomial by deletion-contraction with memoization.
 
     The recursion factors loops and bridges, multiplies over connected
     components and blocks, reduces parallel classes after a contraction, and
     caches intermediate results under an isomorphism-invariant canonical key.
+
+    Parameters
+    ----------
+    graph : Multigraph
+        Input graph.
+    edge_selector : str or callable, optional
+        Edge-selection heuristic. ``None`` keeps the original deterministic
+        choice. Other accepted values are ``"auto"``, ``"minsdeg"``,
+        ``"mindeg"``, ``"maxdeg"``, ``"vorder"``, and a callable.
+    cache : dict or TutteCache, optional
+        Reusable cache. A plain dictionary is accepted. ``None`` uses a
+        cache private to this call.
     """
-    cache: dict[tuple, dict[tuple[int, int], int]] = {}
-    return _deletion(graph, cache)
+    store = _cache_store(cache)
+    return _deletion(graph, store, edge_selector)
 
 
-def _deletion(graph: Multigraph, cache: dict) -> dict[tuple[int, int], int]:
+def _cache_store(cache):
+    if cache is None:
+        return {}
+    if hasattr(cache, "store"):
+        return cache
+    return cache
+
+
+def _cache_get(cache, key):
+    if hasattr(cache, "lookup"):
+        return cache.lookup(key)
+    return cache.get(key)
+
+
+def _cache_put(cache, key, value) -> None:
+    if hasattr(cache, "store_value"):
+        cache.store_value(key, value)
+    else:
+        cache[key] = value
+
+
+def _deletion(graph: Multigraph, cache, edge_selector=None) -> dict[tuple[int, int], int]:
     graph = graph.without_isolates()
     if graph.size() == 0:
         return poly_one()
 
     key = canonical_key(graph)
-    cached = cache.get(key)
+    cached = _cache_get(cache, key)
     if cached is not None:
         return cached
 
     loopless, loops = graph.delete_loops()
     if loops:
-        result = poly_mul(poly_monomial(y_power=loops), _deletion(loopless, cache))
-        cache[key] = result
+        result = poly_mul(poly_monomial(y_power=loops), _deletion(loopless, cache, edge_selector))
+        _cache_put(cache, key, result)
         return result
 
     components = graph.connected_components()
@@ -40,16 +77,16 @@ def _deletion(graph: Multigraph, cache: dict) -> dict[tuple[int, int], int]:
     if len(nontrivial) > 1:
         result = poly_one()
         for component in nontrivial:
-            result = poly_mul(result, _deletion(graph.induced(component), cache))
-        cache[key] = result
+            result = poly_mul(result, _deletion(graph.induced(component), cache, edge_selector))
+        _cache_put(cache, key, result)
         return result
 
     blocks = graph.blocks()
     if len(blocks) > 1:
         result = poly_one()
         for block in blocks:
-            result = poly_mul(result, _deletion(block, cache))
-        cache[key] = result
+            result = poly_mul(result, _deletion(block, cache, edge_selector))
+        _cache_put(cache, key, result)
         return result
 
     bridges = graph.bridges()
@@ -59,28 +96,89 @@ def _deletion(graph: Multigraph, cache: dict) -> dict[tuple[int, int], int]:
         for u, v in bridges:
             if contracted.multiplicity(u, v) == 1 and contracted.is_bridge(u, v):
                 contracted = contracted.contract_edge(u, v)
-        result = poly_mul(poly_monomial(x_power=len(bridges)), _deletion(contracted, cache))
-        cache[key] = result
+        result = poly_mul(
+            poly_monomial(x_power=len(bridges)),
+            _deletion(contracted, cache, edge_selector),
+        )
+        _cache_put(cache, key, result)
         return result
 
-    edge = _choose_edge(graph)
+    edge = _choose_edge(graph, edge_selector)
     if edge is None:
         # Only loops and bridges remain; both were handled above.
         result = poly_monomial(x_power=len(graph.bridges()), y_power=graph.loop_count())
-        cache[key] = result
+        _cache_put(cache, key, result)
         return result
 
     u, v = edge
-    deleted = _deletion(graph.delete_edge_once(u, v), cache)
+    deleted = _deletion(graph.delete_edge_once(u, v), cache, edge_selector)
     contracted = graph.contract_edge(u, v)
     # Remaining parallel copies become loops and are factored on the next call.
-    contracted_poly = _deletion(contracted, cache)
+    contracted_poly = _deletion(contracted, cache, edge_selector)
     result = poly_add(deleted, contracted_poly)
-    cache[key] = result
+    _cache_put(cache, key, result)
     return result
 
 
-def _choose_edge(graph: Multigraph) -> tuple | None:
+def _choose_edge(graph: Multigraph, edge_selector=None) -> tuple | None:
+    """Choose a non-loop edge for deletion-contraction."""
+    if edge_selector is None or edge_selector == "default":
+        return _choose_default(graph)
+    if callable(edge_selector):
+        edge = edge_selector(graph)
+        if edge is None:
+            return None
+        u, v = edge[0], edge[1]
+        if u == v or graph.multiplicity(u, v) < 1:
+            raise ValueError("edge selector returned an edge that is not present")
+        return (u, v)
+    name = edge_selector
+    if name == "auto":
+        name = _auto_selector(graph)
+    candidates = _ordinary_candidates(graph)
+    if not candidates:
+        return _choose_default(graph)
+    if name == "minsdeg":
+        return min(candidates, key=lambda edge: (min(graph.degree(edge[0]), graph.degree(edge[1])), edge))
+    if name == "mindeg":
+        return min(candidates, key=lambda edge: (graph.degree(edge[0]) + graph.degree(edge[1]), edge))
+    if name == "maxdeg":
+        return max(candidates, key=lambda edge: (graph.degree(edge[0]) + graph.degree(edge[1]), edge))
+    if name == "vorder":
+        return _choose_vorder(graph, candidates)
+    raise ValueError(f"unknown edge selector {edge_selector!r}")
+
+
+def _auto_selector(graph: Multigraph) -> str:
+    vertices = [vertex for vertex in graph.vertices if graph.degree(vertex) > 0]
+    if not vertices:
+        return "minsdeg"
+    average = sum(graph.degree(vertex) for vertex in vertices) / len(vertices)
+    return "minsdeg" if average < 4 else "vorder"
+
+
+def _ordinary_candidates(graph: Multigraph) -> list[tuple]:
+    seen = set()
+    candidates = []
+    for u, v in graph.edges:
+        if u == v:
+            continue
+        key = (u, v) if _leq(u, v) else (v, u)
+        if key in seen:
+            continue
+        seen.add(key)
+        if not graph.is_bridge(u, v):
+            candidates.append(key)
+    return candidates
+
+
+def _choose_vorder(graph: Multigraph, candidates: list[tuple]) -> tuple:
+    order = sorted(graph.vertices, key=lambda vertex: (graph.degree(vertex), str(vertex)))
+    rank = {vertex: index for index, vertex in enumerate(order)}
+    return min(candidates, key=lambda edge: (min(rank[edge[0]], rank[edge[1]]), max(rank[edge[0]], rank[edge[1]]), edge))
+
+
+def _choose_default(graph: Multigraph) -> tuple | None:
     """Choose a non-loop edge, preferring a parallel class of multiplicity > 1."""
     best = None
     best_mult = 1
@@ -326,3 +424,78 @@ def _tree_path(vertices, tree_edges, start, goal):
 
 def _edge_id(u, v):
     return (u, v) if _leq(u, v) else (v, u)
+
+
+def evaluate_deletion(graph: Multigraph, x_value, y_value, edge_selector=None):
+    """Evaluate the Tutte polynomial at one point by deletion-contraction.
+
+    The recursion evaluates the two branches and does not build the
+    coefficient table.
+    """
+    import sympy as sp
+
+    x_value = sp.sympify(x_value)
+    y_value = sp.sympify(y_value)
+    return sp.simplify(_evaluate(graph, x_value, y_value, edge_selector, {}))
+
+
+def _evaluate(graph, x_value, y_value, edge_selector, cache):
+    import sympy as sp
+
+    graph = graph.without_isolates()
+    if graph.size() == 0:
+        return sp.Integer(1)
+    key = (canonical_key(graph), str(x_value), str(y_value))
+    if key in cache:
+        return cache[key]
+
+    loopless, loops = graph.delete_loops()
+    if loops:
+        result = (y_value ** loops) * _evaluate(loopless, x_value, y_value, edge_selector, cache)
+        cache[key] = result
+        return result
+
+    components = [
+        component
+        for component in graph.connected_components()
+        if graph.induced(component).size() > 0
+    ]
+    if len(components) > 1:
+        result = sp.Integer(1)
+        for component in components:
+            result *= _evaluate(graph.induced(component), x_value, y_value, edge_selector, cache)
+        cache[key] = result
+        return result
+
+    blocks = graph.blocks()
+    if len(blocks) > 1:
+        result = sp.Integer(1)
+        for block in blocks:
+            result *= _evaluate(block, x_value, y_value, edge_selector, cache)
+        cache[key] = result
+        return result
+
+    bridges = graph.bridges()
+    if bridges:
+        contracted = graph
+        for u, v in bridges:
+            if contracted.multiplicity(u, v) == 1 and contracted.is_bridge(u, v):
+                contracted = contracted.contract_edge(u, v)
+        result = (x_value ** len(bridges)) * _evaluate(
+            contracted, x_value, y_value, edge_selector, cache
+        )
+        cache[key] = result
+        return result
+
+    edge = _choose_edge(graph, edge_selector)
+    if edge is None:
+        result = (x_value ** len(graph.bridges())) * (y_value ** graph.loop_count())
+        cache[key] = result
+        return result
+
+    u, v = edge
+    deleted = _evaluate(graph.delete_edge_once(u, v), x_value, y_value, edge_selector, cache)
+    contracted = _evaluate(graph.contract_edge(u, v), x_value, y_value, edge_selector, cache)
+    result = deleted + contracted
+    cache[key] = result
+    return result

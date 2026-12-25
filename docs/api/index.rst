@@ -13,3 +13,10 @@ one module. Docstrings are taken from the source and are written in English.
    specialize
    inverse
    duality
+   cache
+   serialize
+   matroid
+   multivariate
+   jones
+   treewidth
+   cli

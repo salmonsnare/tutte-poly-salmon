@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tutte-poly-salmon"
-version = "0.1.0"
+version = "0.2.0"
 description = "Tutte polynomials of finite multigraphs, specializations, and inverse search from a polynomial to example graphs."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -27,6 +27,9 @@ docs = [
     "sphinx>=7.4",
     "furo>=2024.8.6",
 ]
+
+[project.scripts]
+tuttepoly = "tuttepoly.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/salmonsnare/tutte-poly-salmon"
