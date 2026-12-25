@@ -29,6 +29,12 @@ the polynomial.
      - :func:`~tuttepoly.inverse.graphs_from_tutte`
    * - Planar duality
      - :func:`~tuttepoly.duality.check_duality`
+   * - Point evaluation
+     - :func:`~tuttepoly.compute.evaluate_at`
+   * - Treewidth algorithm
+     - ``algorithm="treewidth"``
+   * - Matroid input
+     - :func:`~tuttepoly.matroid.matroid_tutte_polynomial`
 
 The default algorithm is deletion-contraction with memoization keyed by an
 isomorphism-invariant canonical form. Loops and bridges are factored, and the

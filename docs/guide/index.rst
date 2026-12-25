@@ -11,3 +11,4 @@ scripts with ``docs/check_examples.py``.
    computation
    specializations
    inverse
+   features

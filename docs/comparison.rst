@@ -161,12 +161,17 @@ What this package adds
 ----------------------
 
 The checked Python tools compute a Tutte polynomial, and several systems
-evaluate specializations. None of the checked Python packages documents a
-search from a Tutte polynomial back to example graphs, a result object that
-states whether that search was exhaustive, or a helper for Tutte-equivalent
-non-isomorphic pairs. This package provides those operations, together with
-multigraph input, three algorithms, and the specializations listed in the
-API reference.
+evaluate specializations. This package provides inverse search, Tutte
+equivalence classes, and bounded Tutte-uniqueness checks, together with
+multigraph input and the specializations listed in the API reference.
+
+Release 0.2.0 adds features that the comparison found in other tools:
+edge-selection heuristics and a reusable cache, as in the SageMath graph
+method; a command-line interface; graph6 and sparse6 serialization; matroid
+input from a matrix; a multivariate Tutte polynomial with edge weights; the
+Jones polynomial of an alternating link from its Tait graph; and a
+treewidth-based algorithm. Point evaluation can be done without building the
+coefficient matrix.
 
 Measured comparison with NetworkX
 ---------------------------------

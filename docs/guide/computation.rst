@@ -6,7 +6,9 @@ internal multigraph type and returns a
 :class:`~tuttepoly.poly.TuttePolynomial`. The default algorithm is
 deletion-contraction. ``algorithm="rank"`` enumerates edge subsets and is
 meant for small graphs. ``algorithm="activity"`` sums spanning-tree
-activities for a chosen edge order.
+activities for a chosen edge order. ``algorithm="treewidth"`` uses a tree
+decomposition. ``edge_selector`` chooses the deletion-contraction edge, and
+``cache`` reuses a :class:`~tuttepoly.cache.TutteCache`.
 
 .. literalinclude:: ../examples/quickstart.py
    :language: python
