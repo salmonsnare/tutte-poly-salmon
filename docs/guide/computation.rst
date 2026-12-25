@@ -8,7 +8,10 @@ deletion-contraction. ``algorithm="rank"`` enumerates edge subsets and is
 meant for small graphs. ``algorithm="activity"`` sums spanning-tree
 activities for a chosen edge order. ``algorithm="treewidth"`` uses a tree
 decomposition. ``edge_selector`` chooses the deletion-contraction edge, and
-``cache`` reuses a :class:`~tuttepoly.cache.TutteCache`.
+``cache`` reuses a :class:`~tuttepoly.cache.TutteCache`. ``workers`` greater
+than 1 uses a process pool for deletion-contraction and returns the same
+polynomial. ``nonzero_coefficients`` lists the nonzero terms, and
+``evaluate_integer`` evaluates an integer point with Python integers.
 
 .. literalinclude:: ../examples/quickstart.py
    :language: python

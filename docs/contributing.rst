@@ -6,6 +6,7 @@ Tests live in ``tests/`` and run with pytest. Warnings are treated as errors:
 .. code-block:: bash
 
    pytest -W error
+   python -m mypy tuttepoly
 
 Documentation examples live in ``docs/examples``. Each script is executed by
 ``docs/check_examples.py``, and the Sphinx pages include the marked regions

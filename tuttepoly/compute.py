@@ -1,34 +1,12 @@
 """Public computation entry points."""
-
 from __future__ import annotations
-
-from tuttepoly.algorithms import (
-    activity_expansion,
-    deletion_contraction,
-    evaluate_deletion,
-    rank_generating,
-)
+from typing import Any
+from tuttepoly.algorithms import activity_expansion, deletion_contraction, evaluate_deletion, rank_generating
 from tuttepoly.graph import Multigraph, from_networkx
 from tuttepoly.poly import TuttePolynomial
+_ALGORITHMS = {'deletion': deletion_contraction, 'deletion-contraction': deletion_contraction, 'rank': rank_generating, 'rank-generating': rank_generating, 'activity': activity_expansion, 'treewidth': None}
 
-_ALGORITHMS = {
-    "deletion": deletion_contraction,
-    "deletion-contraction": deletion_contraction,
-    "rank": rank_generating,
-    "rank-generating": rank_generating,
-    "activity": activity_expansion,
-    "treewidth": None,
-}
-
-
-def tutte_polynomial(
-    graph,
-    algorithm: str = "deletion",
-    edge_order=None,
-    edge_selector=None,
-    cache=None,
-    max_width: int = 8,
-) -> TuttePolynomial:
+def tutte_polynomial(graph: Any, algorithm: str='deletion', edge_order: Any=None, edge_selector: Any=None, cache: Any=None, max_width: int=8, workers: int=1) -> TuttePolynomial:
     """Compute the Tutte polynomial of a finite undirected multigraph.
 
     Parameters
@@ -51,6 +29,13 @@ def tutte_polynomial(
         Reusable cache used only by deletion-contraction.
     max_width : int, default 8
         Largest treewidth accepted by ``algorithm="treewidth"``.
+    workers : int, default 1
+        Process count for deletion-contraction. ``1`` keeps the
+        single-process path. A larger value computes independent connected
+        components in a process pool, and splits the two branches of a
+        deletion-contraction step when the graph has at least
+        ``PARALLEL_EDGE_THRESHOLD`` edges. The threshold is 10. Parallel
+        execution returns the same coefficients as ``workers=1``.
 
     Returns
     -------
@@ -59,22 +44,24 @@ def tutte_polynomial(
         coefficient matrix ``coefficients[i, j]`` for ``x**i * y**j``.
     """
     internal = graph if isinstance(graph, Multigraph) else from_networkx(graph)
+    if not isinstance(workers, int) or isinstance(workers, bool) or workers < 1:
+        raise ValueError('workers must be a positive integer')
     if algorithm not in _ALGORITHMS:
-        raise ValueError(f"unknown algorithm {algorithm!r}")
-    if algorithm == "activity":
+        raise ValueError(f'unknown algorithm {algorithm!r}')
+    if workers != 1 and algorithm not in {'deletion', 'deletion-contraction'}:
+        raise ValueError("workers greater than 1 requires algorithm='deletion'")
+    if algorithm == 'activity':
         table = activity_expansion(internal, edge_order=edge_order)
-    elif algorithm == "treewidth":
+    elif algorithm == 'treewidth':
         from tuttepoly.treewidth import tutte_treewidth
-
         table = tutte_treewidth(internal, max_width=max_width)
-    elif algorithm in {"deletion", "deletion-contraction"}:
-        table = deletion_contraction(internal, edge_selector=edge_selector, cache=cache)
+    elif algorithm in {'deletion', 'deletion-contraction'}:
+        table = deletion_contraction(internal, edge_selector=edge_selector, cache=cache, workers=workers)
     else:
-        table = _ALGORITHMS[algorithm](internal)
+        table = rank_generating(internal)
     return TuttePolynomial(table)
 
-
-def evaluate_at(graph, x_value, y_value, edge_selector=None):
+def evaluate_at(graph: Any, x_value: Any, y_value: Any, edge_selector: Any=None) -> Any:
     """Evaluate ``T_G`` at one point without building the coefficient matrix.
 
     Parameters

@@ -1,13 +1,14 @@
 """Tutte polynomials of matroids given by matrices."""
 
 from __future__ import annotations
+from typing import Any
 
 import sympy as sp
 
 from tuttepoly.poly import TuttePolynomial, poly_add, poly_monomial, poly_mul, poly_one
 
 
-def matroid_tutte_polynomial(matrix, field: str = "QQ") -> TuttePolynomial:
+def matroid_tutte_polynomial(matrix: Any, field: str = "QQ") -> TuttePolynomial:
     """Return the Tutte polynomial of the column matroid of ``matrix``.
 
     Parameters
@@ -27,13 +28,13 @@ def matroid_tutte_polynomial(matrix, field: str = "QQ") -> TuttePolynomial:
     return TuttePolynomial(table)
 
 
-def matrix_rank(matrix, field: str = "QQ") -> int:
+def matrix_rank(matrix: Any, field: str = "QQ") -> int:
     """Return the column rank of ``matrix`` over the chosen field."""
     columns, modulus = _columns(matrix, field)
     return _rank(columns, modulus)
 
 
-def _columns(matrix, field):
+def _columns(matrix: Any, field: Any) -> Any:
     modulus = _modulus(field)
     if isinstance(matrix, sp.MatrixBase):
         rows = matrix.tolist()
@@ -51,7 +52,7 @@ def _columns(matrix, field):
     return cleaned, modulus
 
 
-def _modulus(field):
+def _modulus(field: Any) -> Any:
     if field in ("QQ", "Q", None):
         return None
     if isinstance(field, int):
@@ -65,7 +66,7 @@ def _modulus(field):
     return prime
 
 
-def _entry(value, modulus):
+def _entry(value: Any, modulus: Any) -> Any:
     number = sp.sympify(value)
     if modulus is None:
         if not number.is_rational:
@@ -76,7 +77,7 @@ def _entry(value, modulus):
     return int(number) % modulus
 
 
-def _rank(columns, modulus) -> int:
+def _rank(columns: Any, modulus: Any) -> int:
     if not columns:
         return 0
     rows = [list(row) for row in zip(*columns)]
@@ -107,7 +108,7 @@ def _rank(columns, modulus) -> int:
     return rank
 
 
-def _matroid_deletion(columns, modulus, cache):
+def _matroid_deletion(columns: Any, modulus: Any, cache: Any) -> Any:
     key = _column_key(columns, modulus)
     if key in cache:
         return cache[key]
@@ -143,7 +144,7 @@ def _matroid_deletion(columns, modulus, cache):
     return result
 
 
-def _contract(columns, index, modulus):
+def _contract(columns: Any, index: Any, modulus: Any) -> Any:
     pivot_column = columns[index]
     pivot_row = next((row for row, value in enumerate(pivot_column) if not _is_zero(value, modulus)), None)
     if pivot_row is None:
@@ -162,29 +163,29 @@ def _contract(columns, index, modulus):
     return reduced
 
 
-def _column_key(columns, modulus):
+def _column_key(columns: Any, modulus: Any) -> Any:
     return (modulus, tuple(tuple(str(value) for value in column) for column in columns))
 
 
-def _is_zero(value, modulus) -> bool:
+def _is_zero(value: Any, modulus: Any) -> bool:
     if modulus is None:
-        return sp.Rational(value) == 0
-    return int(value) % modulus == 0
+        return bool(sp.Rational(value) == 0)
+    return bool(int(value) % modulus == 0)
 
 
-def _mul(left, right, modulus):
+def _mul(left: Any, right: Any, modulus: Any) -> Any:
     if modulus is None:
         return sp.Rational(left) * sp.Rational(right)
     return (int(left) * int(right)) % modulus
 
 
-def _sub(left, right, modulus):
+def _sub(left: Any, right: Any, modulus: Any) -> Any:
     if modulus is None:
         return sp.Rational(left) - sp.Rational(right)
     return (int(left) - int(right)) % modulus
 
 
-def _divide(left, right, modulus):
+def _divide(left: Any, right: Any, modulus: Any) -> Any:
     if modulus is None:
         return sp.Rational(left) / sp.Rational(right)
     return (int(left) * pow(int(right), -1, modulus)) % modulus

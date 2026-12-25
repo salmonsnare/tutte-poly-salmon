@@ -1,6 +1,7 @@
 """Jones polynomial of an alternating link from its Tait graph."""
 
 from __future__ import annotations
+from typing import Any
 
 import sympy as sp
 
@@ -15,7 +16,7 @@ from tuttepoly.graph import Multigraph, from_networkx, to_networkx
 # of edges. The unknot, with no crossings, has Jones polynomial 1.
 
 
-def tait_graph(diagram) -> Multigraph:
+def tait_graph(diagram: Any) -> Multigraph:
     """Return the Tait graph encoded by ``diagram``.
 
     Parameters
@@ -27,10 +28,12 @@ def tait_graph(diagram) -> Multigraph:
     graph, _writhe, alternating = _parse_diagram(diagram)
     if not alternating:
         raise ValueError("the diagram is not alternating")
+    if not isinstance(graph, Multigraph):
+        raise TypeError("tait graph must be a multigraph")
     return graph
 
 
-def jones_polynomial(diagram, variable=None):
+def jones_polynomial(diagram: Any, variable: Any=None) -> Any:
     """Return the Jones polynomial of an alternating link diagram.
 
     Parameters
@@ -64,7 +67,7 @@ def jones_polynomial(diagram, variable=None):
     return sp.powsimp(substituted)
 
 
-def mirror_diagram(diagram) -> dict:
+def mirror_diagram(diagram: Any) -> dict[Any, Any]:
     """Return the mirror diagram: dual Tait graph and negated writhe."""
     graph, writhe, alternating = _parse_diagram(diagram)
     if not alternating:
@@ -76,7 +79,7 @@ def mirror_diagram(diagram) -> dict:
     return {"tait_graph": to_networkx(dual), "writhe": -writhe, "alternating": True}
 
 
-def _parse_diagram(diagram):
+def _parse_diagram(diagram: Any) -> Any:
     if isinstance(diagram, dict):
         if "tait_graph" not in diagram:
             raise ValueError("diagram mapping must contain tait_graph")

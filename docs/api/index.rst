@@ -19,4 +19,10 @@ one module. Docstrings are taken from the source and are written in English.
    multivariate
    jones
    treewidth
+   ribbon
+   strips
+   roots
+   numeric
+   signed
+   inequalities
    cli

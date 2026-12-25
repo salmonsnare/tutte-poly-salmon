@@ -10,7 +10,8 @@ tutte-poly-salmon requires Python 3.10 or newer. From a checkout:
    pip install -e ".[docs]"
 
 The runtime dependencies are NetworkX, SymPy, and NumPy. The ``test`` extra
-installs pytest. The ``docs`` extra installs Sphinx and the Furo theme.
+installs pytest and mypy. The ``docs`` extra installs Sphinx and the Furo
+theme. The optional ``plot`` extra installs matplotlib for ``plot_roots``.
 
 Build the HTML documentation with:
 

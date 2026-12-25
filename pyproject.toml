@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tutte-poly-salmon"
-version = "0.2.0"
+version = "0.3.0"
 description = "Tutte polynomials of finite multigraphs, specializations, and inverse search from a polynomial to example graphs."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -22,11 +22,18 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=7"]
+test = ["pytest>=7", "mypy>=1.8"]
 docs = [
     "sphinx>=7.4",
     "furo>=2024.8.6",
 ]
+plot = ["matplotlib>=3.7"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+packages = ["tuttepoly"]
+ignore_missing_imports = true
 
 [project.scripts]
 tuttepoly = "tuttepoly.cli:main"

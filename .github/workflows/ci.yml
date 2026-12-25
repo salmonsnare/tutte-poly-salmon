@@ -20,6 +20,8 @@ jobs:
         run: pip install -e ".[test,docs]"
       - name: Run tests
         run: pytest -W error
+      - name: Type-check the package
+        run: python -m mypy tuttepoly
       - name: Run documentation examples
         run: python docs/check_examples.py
       - name: Build documentation
