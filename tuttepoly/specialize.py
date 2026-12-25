@@ -1,6 +1,7 @@
 """Specializations and numerical invariants of the Tutte polynomial."""
 
 from __future__ import annotations
+from typing import Any
 
 import sympy as sp
 
@@ -8,19 +9,19 @@ from tuttepoly.graph import Multigraph, from_networkx
 from tuttepoly.poly import TuttePolynomial, X, Y
 
 
-def _as_graph(graph) -> Multigraph:
+def _as_graph(graph: Any) -> Multigraph:
     if isinstance(graph, Multigraph):
         return graph
     return from_networkx(graph)
 
 
-def _tutte(graph, algorithm: str = "deletion") -> TuttePolynomial:
+def _tutte(graph: Any, algorithm: str = "deletion") -> TuttePolynomial:
     from tuttepoly.compute import tutte_polynomial
 
     return tutte_polynomial(graph, algorithm=algorithm)
 
 
-def evaluate(graph, x_value, y_value, algorithm: str = "deletion"):
+def evaluate(graph: Any, x_value: Any, y_value: Any, algorithm: str = "deletion") -> Any:
     """Evaluate ``T_G(x_value, y_value)``.
 
     Parameters
@@ -39,7 +40,7 @@ def evaluate(graph, x_value, y_value, algorithm: str = "deletion"):
     return _tutte(graph, algorithm=algorithm).evaluate(x_value, y_value)
 
 
-def chromatic_polynomial(graph, symbol=None, algorithm: str = "deletion"):
+def chromatic_polynomial(graph: Any, symbol: Any=None, algorithm: str = "deletion") -> Any:
     """Return the chromatic polynomial ``P_G(t)``.
 
     For a graph with ``n`` vertices and ``k`` connected components,
@@ -61,7 +62,7 @@ def chromatic_polynomial(graph, symbol=None, algorithm: str = "deletion"):
     return sp.expand(((-1) ** (n - k)) * t**k * value)
 
 
-def flow_polynomial(graph, symbol=None, algorithm: str = "deletion"):
+def flow_polynomial(graph: Any, symbol: Any=None, algorithm: str = "deletion") -> Any:
     """Return the nowhere-zero flow polynomial ``F_G(t)``.
 
     For a graph with ``n`` vertices, ``m`` edges, and ``k`` components,
@@ -82,7 +83,7 @@ def flow_polynomial(graph, symbol=None, algorithm: str = "deletion"):
     return sp.expand(((-1) ** (m - n + k)) * value)
 
 
-def spanning_tree_count(graph, algorithm: str = "deletion") -> int:
+def spanning_tree_count(graph: Any, algorithm: str = "deletion") -> int:
     """Number of spanning trees of a connected graph, else 0.
 
     For a connected graph this equals ``T_G(1, 1)``. A disconnected graph has
@@ -96,12 +97,12 @@ def spanning_tree_count(graph, algorithm: str = "deletion") -> int:
     return int(_tutte(internal, algorithm=algorithm).evaluate(1, 1))
 
 
-def spanning_forest_count(graph, algorithm: str = "deletion") -> int:
+def spanning_forest_count(graph: Any, algorithm: str = "deletion") -> int:
     """Number of spanning forests, equal to ``T_G(2, 1)``."""
     return int(_tutte(graph, algorithm=algorithm).evaluate(2, 1))
 
 
-def connected_spanning_subgraph_count(graph, algorithm: str = "deletion") -> int:
+def connected_spanning_subgraph_count(graph: Any, algorithm: str = "deletion") -> int:
     """Number of connected spanning subgraphs.
 
     For a connected graph this equals ``T_G(1, 2)``. A disconnected graph
@@ -115,12 +116,12 @@ def connected_spanning_subgraph_count(graph, algorithm: str = "deletion") -> int
     return int(_tutte(internal, algorithm=algorithm).evaluate(1, 2))
 
 
-def acyclic_orientation_count(graph, algorithm: str = "deletion") -> int:
+def acyclic_orientation_count(graph: Any, algorithm: str = "deletion") -> int:
     """Number of acyclic orientations, equal to ``T_G(2, 0)``."""
     return int(_tutte(graph, algorithm=algorithm).evaluate(2, 0))
 
 
-def reliability_polynomial(graph, symbol=None, algorithm: str = "deletion"):
+def reliability_polynomial(graph: Any, symbol: Any=None, algorithm: str = "deletion") -> Any:
     """All-terminal reliability polynomial.
 
     Each edge is retained independently with probability ``p``. The value is
@@ -150,7 +151,7 @@ def reliability_polynomial(graph, symbol=None, algorithm: str = "deletion"):
     return sp.factor(sp.together(sp.expand(expression)))
 
 
-def random_cluster_partition(graph, q, v, algorithm: str = "deletion"):
+def random_cluster_partition(graph: Any, q: Any, v: Any, algorithm: str = "deletion") -> Any:
     """Fortuin-Kasteleyn random-cluster partition function ``Z_G(q, v)``.
 
     .. math::
@@ -183,7 +184,7 @@ def random_cluster_partition(graph, q, v, algorithm: str = "deletion"):
     return sp.simplify((x_value - 1) ** k * (y_value - 1) ** n * value)
 
 
-def potts_partition(graph, q, coupling, algorithm: str = "deletion"):
+def potts_partition(graph: Any, q: Any, coupling: Any, algorithm: str = "deletion") -> Any:
     """``q``-state Potts partition function via the random-cluster model.
 
     ``coupling`` is the interaction ``K``, and the random-cluster parameter is

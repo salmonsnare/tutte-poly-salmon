@@ -1,6 +1,7 @@
 """Command-line interface for Tutte polynomial computations."""
 
 from __future__ import annotations
+from typing import Any
 
 import argparse
 import json
@@ -69,24 +70,24 @@ def main(argv: list[str] | None = None) -> int:
                 value = reliability_polynomial(graph)
             _emit(args.json, {"polynomial": str(value)}, str(value))
         elif args.command == "inverse":
-            result = graphs_from_tutte(
+            found = graphs_from_tutte(
                 sp.sympify(args.poly),
                 max_vertices=args.max_vertices,
                 max_edges=args.max_edges,
             )
             payload = {
-                "message": result.message,
-                "families": result.families,
+                "message": found.message,
+                "families": found.families,
                 "graphs": [
                     {
                         "vertices": list(graph.nodes()),
                         "edges": [list(edge) for edge in graph.edges()],
                     }
-                    for graph in result.graphs
+                    for graph in found.graphs
                 ],
             }
-            text = result.message + "\n" + "\n".join(
-                str(sorted(graph.edges())) for graph in result.graphs
+            text = found.message + "\n" + "\n".join(
+                str(sorted(graph.edges())) for graph in found.graphs
             )
             _emit(args.json, payload, text)
     except (OSError, ValueError, InvalidTuttePolynomial, json.JSONDecodeError) as exc:
@@ -95,12 +96,12 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def _read_graph(path: str):
+def _read_graph(path: str) -> Any:
     with open(path, encoding="utf-8") as handle:
         return graph_from_json(handle.read())
 
 
-def _emit(as_json: bool, payload: dict, text: str) -> None:
+def _emit(as_json: bool, payload: dict[Any, Any], text: str) -> None:
     if as_json:
         print(json.dumps(payload))
     else:

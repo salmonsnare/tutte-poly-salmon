@@ -29,6 +29,22 @@ polynomial of the Tait graph.
 
 The command-line interface is installed as ``tuttepoly``.
 
+Release 0.3.0 adds ribbon graphs, strip recurrences, roots, numeric
+partition functions, signed graphs, inequality checks, parallel workers,
+sparse coefficients, and self-dual plane graphs.
+
+.. literalinclude:: ../examples/features_0_3.py
+   :language: python
+   :start-after: # docs:example release-0-3
+   :end-before: # docs:end release-0-3
+
+The Merino-Welsh inequality for graphs remains open. A passing check is not
+a proof. ``plot_roots`` needs the optional ``plot`` extra. Benchmark times
+from ``benchmarks/run_benchmarks.py`` depend on the machine and are not a
+general speed claim.
+
 See :doc:`../api/compute`, :doc:`../api/serialize`, :doc:`../api/matroid`,
 :doc:`../api/multivariate`, :doc:`../api/jones`, :doc:`../api/treewidth`,
+:doc:`../api/ribbon`, :doc:`../api/strips`, :doc:`../api/roots`,
+:doc:`../api/numeric`, :doc:`../api/signed`, :doc:`../api/inequalities`,
 and :doc:`../api/cli`.

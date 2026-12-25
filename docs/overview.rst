@@ -35,6 +35,12 @@ the polynomial.
      - ``algorithm="treewidth"``
    * - Matroid input
      - :func:`~tuttepoly.matroid.matroid_tutte_polynomial`
+   * - Ribbon graph
+     - :func:`~tuttepoly.ribbon.bollobas_riordan`
+   * - Grid strip
+     - :func:`~tuttepoly.strips.strip_tutte_polynomial`
+   * - Signed graph
+     - :func:`~tuttepoly.signed.signed_tutte_polynomial`
 
 The default algorithm is deletion-contraction with memoization keyed by an
 isomorphism-invariant canonical form. Loops and bridges are factored, and the

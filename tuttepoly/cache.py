@@ -1,6 +1,7 @@
 """Reusable and persistent cache for deletion-contraction."""
 
 from __future__ import annotations
+from typing import Any
 
 import json
 from pathlib import Path
@@ -17,12 +18,12 @@ class TutteCache:
         Initial mapping from canonical keys to coefficient tables.
     """
 
-    def __init__(self, data: dict | None = None) -> None:
-        self._data: dict[tuple, dict[tuple[int, int], int]] = dict(data or {})
+    def __init__(self, data: dict[Any, Any] | None = None) -> None:
+        self._data: dict[tuple[Any, ...], dict[tuple[int, int], int]] = dict(data or {})
         self.hits = 0
         self.misses = 0
 
-    def lookup(self, key: tuple):
+    def lookup(self, key: tuple[Any, ...]) -> Any:
         """Return a cached table, or ``None`` on a miss."""
         if key in self._data:
             self.hits += 1
@@ -30,7 +31,7 @@ class TutteCache:
         self.misses += 1
         return None
 
-    def store_value(self, key: tuple, value: dict) -> None:
+    def store_value(self, key: tuple[Any, ...], value: dict[Any, Any]) -> None:
         """Store a coefficient table."""
         self._data[key] = dict(value)
 
@@ -43,7 +44,7 @@ class TutteCache:
     def __len__(self) -> int:
         return len(self._data)
 
-    def save(self, path) -> None:
+    def save(self, path: Any) -> None:
         """Write the cache to a JSON file."""
         payload = {
             "version": CACHE_VERSION,
@@ -58,7 +59,7 @@ class TutteCache:
         Path(path).write_text(json.dumps(payload), encoding="utf-8")
 
     @classmethod
-    def load(cls, path) -> TutteCache:
+    def load(cls, path: Any) -> TutteCache:
         """Load a cache written by :meth:`save`.
 
         Raises
@@ -80,7 +81,7 @@ class TutteCache:
         return cache
 
 
-def _encode_key(key):
+def _encode_key(key: Any) -> Any:
     if isinstance(key, tuple):
         return [_encode_key(item) for item in key]
     if isinstance(key, list):
@@ -88,7 +89,7 @@ def _encode_key(key):
     return key
 
 
-def _decode_key(key):
+def _decode_key(key: Any) -> Any:
     if isinstance(key, list):
         return tuple(_decode_key(item) for item in key)
     return key

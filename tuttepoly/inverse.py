@@ -1,6 +1,7 @@
 """Inverse search: example graphs with a prescribed Tutte polynomial."""
 
 from __future__ import annotations
+from typing import Any
 
 from dataclasses import dataclass, field
 from itertools import combinations_with_replacement
@@ -53,7 +54,7 @@ class InverseSearchResult:
         Human-readable summary of exhaustiveness and limits.
     """
 
-    graphs: list
+    graphs: list[Any]
     exhaustive: bool
     stopped_early: bool
     max_vertices: int
@@ -64,7 +65,7 @@ class InverseSearchResult:
     families: list[str] = field(default_factory=list)
 
 
-def read_invariants(polynomial) -> TutteInvariants:
+def read_invariants(polynomial: Any) -> TutteInvariants:
     """Read necessary Tutte invariants and reject inputs that fail them.
 
     The checks are:
@@ -128,7 +129,7 @@ def read_invariants(polynomial) -> TutteInvariants:
 
 
 def graphs_from_tutte(
-    polynomial,
+    polynomial: Any,
     max_vertices: int = 6,
     max_edges: int = 12,
     max_examined: int = 20000,
@@ -244,7 +245,7 @@ def tutte_equivalence_classes(
     same Tutte polynomial. Classes are ordered by the coefficient table of
     that polynomial.
     """
-    buckets: dict[tuple, list[Multigraph]] = {}
+    buckets: dict[tuple[Any, ...], list[Multigraph]] = {}
     examined = 0
     for n in range(1, max_vertices + 1):
         max_m = max_edges if multigraphs else min(max_edges, n * (n - 1) // 2)
@@ -274,12 +275,12 @@ class TutteUniquenessResult:
 
     unique: bool
     exhaustive: bool
-    matches: list
+    matches: list[Any]
     message: str
 
 
 def is_tutte_unique(
-    graph,
+    graph: Any,
     max_vertices: int = 5,
     max_edges: int = 8,
     multigraphs: bool = True,
@@ -345,7 +346,7 @@ def tutte_equivalent_pairs(
     -------
     list of pairs of networkx.MultiGraph
     """
-    buckets: dict[tuple, list[Multigraph]] = {}
+    buckets: dict[tuple[Any, ...], list[Multigraph]] = {}
     for n in range(1, max_vertices + 1):
         max_m = max_edges if multigraphs else min(max_edges, n * (n - 1) // 2)
         for m in range(0, max_m + 1):
@@ -373,7 +374,7 @@ def _seen(graphs: list[Multigraph], candidate: Multigraph) -> bool:
     return any(graphs_isomorphic(graph, candidate) for graph in graphs)
 
 
-def _family_candidates(invariants: TutteInvariants, max_vertices: int, max_edges: int):
+def _family_candidates(invariants: TutteInvariants, max_vertices: int, max_edges: int) -> Any:
     r = invariants.rank
     m = invariants.edges
     n = invariants.connected_vertices
@@ -402,7 +403,7 @@ def _family_candidates(invariants: TutteInvariants, max_vertices: int, max_edges
             yield from_networkx(nx.wheel_graph(n)), "wheel"
 
 
-def _forests(edges: int, max_vertices: int):
+def _forests(edges: int, max_vertices: int) -> Any:
     """Yield forests with exactly ``edges`` edges and no isolated vertices."""
     # A forest with e edges and no isolates has between e+1 and 2e vertices
     # if every component is a single edge, or e+1 if it is a tree.
@@ -414,13 +415,13 @@ def _forests(edges: int, max_vertices: int):
             yield from _forest_from_partition(partition)
 
 
-def _forest_from_partition(partition: tuple[int, ...]):
+def _forest_from_partition(partition: tuple[int, ...]) -> Any:
     graphs = []
     for size in partition:
         trees = list(nx.nonisomorphic_trees(size + 1))
         graphs.append(trees)
     # Cartesian product of tree choices, then disjoint union. Keep it small.
-    def rec(index, current_edges, offset):
+    def rec(index: Any, current_edges: Any, offset: Any) -> Any:
         if index == len(graphs):
             yield Multigraph(range(offset), current_edges)
             return
@@ -432,7 +433,7 @@ def _forest_from_partition(partition: tuple[int, ...]):
     yield from rec(0, [], 0)
 
 
-def _partitions(total: int, minimum: int = 1):
+def _partitions(total: int, minimum: int = 1) -> Any:
     if total == 0:
         yield ()
         return
@@ -441,7 +442,7 @@ def _partitions(total: int, minimum: int = 1):
             yield (first,) + rest
 
 
-def _theta_graphs(n: int, m: int):
+def _theta_graphs(n: int, m: int) -> Any:
     """Theta graphs: two branch vertices joined by three paths."""
     # Paths of internal lengths a, b, c >= 0, at least two positive? 
     # Standard theta has three paths of length at least 1, with at most one of length 1
@@ -458,7 +459,7 @@ def _theta_graphs(n: int, m: int):
         yield _theta_from_lengths(lengths)
 
 
-def _three_parts(edges: int, internals: int):
+def _three_parts(edges: int, internals: int) -> Any:
     for a in range(1, edges - 1):
         for b in range(1, edges - a):
             c = edges - a - b
@@ -486,7 +487,7 @@ def _theta_from_lengths(lengths: tuple[int, int, int]) -> Multigraph:
     return graph
 
 
-def _connected_multigraphs(n: int, m: int):
+def _connected_multigraphs(n: int, m: int) -> Any:
     """Generate connected multigraphs with n labelled vertices, then unique by key."""
     if n <= 0:
         return
@@ -495,7 +496,7 @@ def _connected_multigraphs(n: int, m: int):
             yield Multigraph([0], [(0, 0)] * m)
         return
     slots = [(i, j) for i in range(n) for j in range(i, n)]
-    seen = set()
+    seen: set[Any] = set()
     # Stars-and-bars enumeration of multiplicities. Guard the raw count.
     slot_count = len(slots)
     if _multichoose(slot_count, m) > 400000:
@@ -519,7 +520,7 @@ def _connected_multigraphs(n: int, m: int):
         yield graph
 
 
-def _bounded_multigraphs(n: int, m: int, seen: set):
+def _bounded_multigraphs(n: int, m: int, seen: set[Any]) -> Any:
     simple_max = n * (n - 1) // 2
     for extra_loops in range(0, m + 1):
         remaining = m - extra_loops
@@ -560,7 +561,7 @@ def _add_extras(graph: Multigraph, parallel: int, loops: int) -> Multigraph | No
     return result
 
 
-def _connected_simple_graphs(n: int, m: int):
+def _connected_simple_graphs(n: int, m: int) -> Any:
     if m < n - 1 or m > n * (n - 1) // 2:
         return
     if n <= 7:
@@ -568,7 +569,7 @@ def _connected_simple_graphs(n: int, m: int):
             if graph.order() == n and graph.size() == m and nx.is_connected(graph):
                 yield from_networkx(graph)
         return
-    possible = list(combinations_with_replacement([], 0))
+    possible: list[Any] = list(combinations_with_replacement([], 0))
     edges = list(nx.complete_graph(n).edges())
     from itertools import combinations
 

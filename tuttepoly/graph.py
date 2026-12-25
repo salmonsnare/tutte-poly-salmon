@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from typing import Hashable, Iterable, Iterator
+from typing import Any, Hashable, Iterable, Iterator
 
 import networkx as nx
 
@@ -387,7 +387,7 @@ def to_networkx(graph: Multigraph, multigraph: bool = True) -> nx.Graph:
     return result
 
 
-def canonical_key(graph: Multigraph, max_order: int = 11) -> tuple:
+def canonical_key(graph: Multigraph, max_order: int = 11) -> tuple[Any, ...]:
     """Return an isomorphism-invariant key for memoization.
 
     Isolated vertices are dropped first, because they do not change the Tutte
@@ -415,9 +415,11 @@ def _multiplicity_matrix(graph: Multigraph) -> list[list[int]]:
     n = graph.order()
     matrix = [[0] * n for _ in range(n)]
     for u, v in graph.edges:
-        matrix[u][v] += 1
+        iu = u if isinstance(u, int) else int(str(u))
+        iv = v if isinstance(v, int) else int(str(v))
+        matrix[iu][iv] += 1
         if u != v:
-            matrix[v][u] += 1
+            matrix[iv][iu] += 1
     return matrix
 
 
@@ -431,7 +433,7 @@ def _wl_colors(matrix: list[list[int]]) -> list[int]:
     return _refine_colors(matrix, colors)
 
 
-def _canonical_matrix(matrix: list[list[int]], budget: int) -> tuple:
+def _canonical_matrix(matrix: list[list[int]], budget: int) -> tuple[Any, ...]:
     n = len(matrix)
     colors = _wl_colors(matrix)
     best: tuple[tuple[int, ...], ...] | None = None

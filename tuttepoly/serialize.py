@@ -1,6 +1,7 @@
 """JSON, graph6, and sparse6 serialization."""
 
 from __future__ import annotations
+from typing import Any
 
 import json
 
@@ -10,7 +11,7 @@ from tuttepoly.graph import Multigraph, from_networkx, to_networkx
 from tuttepoly.poly import TuttePolynomial, parse_polynomial
 
 
-def graph_to_json(graph) -> dict:
+def graph_to_json(graph: Any) -> dict[Any, Any]:
     """Return a JSON-ready record for a graph.
 
     The record stores vertex labels and one pair per edge, including loops
@@ -23,7 +24,7 @@ def graph_to_json(graph) -> dict:
     }
 
 
-def graph_from_json(data) -> nx.MultiGraph:
+def graph_from_json(data: Any) -> nx.MultiGraph:
     """Rebuild a multigraph from :func:`graph_to_json` output or a JSON string."""
     if isinstance(data, str):
         data = json.loads(data)
@@ -38,7 +39,7 @@ def graph_from_json(data) -> nx.MultiGraph:
     return graph
 
 
-def polynomial_to_json(polynomial) -> dict:
+def polynomial_to_json(polynomial: Any) -> dict[Any, Any]:
     """Return a JSON-ready coefficient record for a Tutte polynomial."""
     tutte = parse_polynomial(polynomial)
     coefficients = [
@@ -47,7 +48,7 @@ def polynomial_to_json(polynomial) -> dict:
     return {"coefficients": coefficients}
 
 
-def polynomial_from_json(data) -> TuttePolynomial:
+def polynomial_from_json(data: Any) -> TuttePolynomial:
     """Rebuild a Tutte polynomial from :func:`polynomial_to_json` output."""
     if isinstance(data, str):
         data = json.loads(data)
@@ -61,7 +62,7 @@ def polynomial_from_json(data) -> TuttePolynomial:
     return TuttePolynomial(table)
 
 
-def to_graph6(graph) -> str:
+def to_graph6(graph: Any) -> str:
     """Encode a simple graph in graph6 format.
 
     Raises
@@ -82,7 +83,7 @@ def to_graph6(graph) -> str:
     simple = nx.Graph()
     simple.add_nodes_from(relabelled.vertices)
     simple.add_edges_from(relabelled.edges)
-    return nx.to_graph6_bytes(simple, header=False).decode("ascii").strip()
+    return str(nx.to_graph6_bytes(simple, header=False).decode("ascii").strip())
 
 
 def from_graph6(text: str) -> nx.Graph:
@@ -96,14 +97,14 @@ def from_graph6(text: str) -> nx.Graph:
         raise ValueError(f"invalid graph6 string: {exc}") from exc
 
 
-def to_sparse6(graph) -> str:
+def to_sparse6(graph: Any) -> str:
     """Encode an undirected multigraph, with loops, in sparse6 format."""
     internal = graph if isinstance(graph, Multigraph) else from_networkx(graph)
     relabelled, _order = _consecutive(internal)
     multi = nx.MultiGraph()
     multi.add_nodes_from(relabelled.vertices)
     multi.add_edges_from(relabelled.edges)
-    return nx.to_sparse6_bytes(multi, header=False).decode("ascii").strip()
+    return str(nx.to_sparse6_bytes(multi, header=False).decode("ascii").strip())
 
 
 def from_sparse6(text: str) -> nx.MultiGraph:
@@ -123,20 +124,20 @@ def from_sparse6(text: str) -> nx.MultiGraph:
     return graph
 
 
-def _json_label(vertex):
+def _json_label(vertex: Any) -> Any:
     if isinstance(vertex, (str, int, float, bool)) or vertex is None:
         return vertex
     return str(vertex)
 
 
-def _label_leq(u, v) -> bool:
+def _label_leq(u: Any, v: Any) -> bool:
     try:
-        return u <= v
+        return bool(u <= v)
     except TypeError:
         return str(u) <= str(v)
 
 
-def _consecutive(graph: Multigraph):
+def _consecutive(graph: Multigraph) -> Any:
     order = list(graph.vertices)
     mapping = {vertex: index for index, vertex in enumerate(order)}
     edges = [(mapping[u], mapping[v]) for u, v in graph.edges]

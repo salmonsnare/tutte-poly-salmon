@@ -173,6 +173,15 @@ Jones polynomial of an alternating link from its Tait graph; and a
 treewidth-based algorithm. Point evaluation can be done without building the
 coefficient matrix.
 
+Release 0.3.0 adds the Bollobas-Riordan polynomial of a ribbon graph,
+transfer-matrix Tutte polynomials for grid strips of width 1, 2, and 3,
+chromatic and flow roots, floating-point random-cluster and Potts values,
+Kauffman's polynomial of a signed graph, Merino-Welsh checks, parallel
+deletion-contraction, sparse coefficient output, self-dual plane graphs,
+strict type checking, and a small benchmark script. The Merino-Welsh
+inequality for graphs remains open; a passing check is not a proof.
+Benchmark times depend on the machine and are not a general speed claim.
+
 Measured comparison with NetworkX
 ---------------------------------
 

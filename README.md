@@ -44,6 +44,12 @@ serialization, matroid input from a matrix, a multivariate Tutte polynomial,
 the Jones polynomial of an alternating link, Tutte-equivalence classes, and
 the `tuttepoly` command-line interface.
 
+Release 0.3.0 adds ribbon graphs and the Bollobas-Riordan polynomial,
+transfer-matrix strips, chromatic and flow roots, floating-point
+random-cluster and Potts values, signed-graph polynomials, inequality
+checks, parallel deletion-contraction, sparse coefficients, and self-dual
+plane graphs. Plotting roots needs the optional `plot` extra.
+
 ```python
 import networkx as nx
 from tuttepoly import graphs_from_tutte, spanning_tree_count, tutte_polynomial
@@ -72,8 +78,9 @@ records tools that were checked against their documentation or source.
 
 Release 0.2.0 also includes a command-line interface, graph6 and sparse6
 serialization, matroid input, edge weights, the Jones polynomial of an
-alternating link, and a treewidth algorithm. Those features are described in
-the comparison notes.
+alternating link, and a treewidth algorithm. Release 0.3.0 adds ribbon
+graphs, strip recurrences, roots, numeric Potts values, signed graphs, and
+inequality checks. Those features are described in the comparison notes.
 
 On one Linux x86_64 run with CPython 3.12, deletion-contraction in this
 package and NetworkX 3.7 took about 0.07 s and 1.37 s on the Petersen graph,
@@ -90,6 +97,8 @@ The scripts in `examples/` cover:
 - `equivalent_pairs.py`: non-isomorphic graphs with the same Tutte polynomial
 - `release_features.py`: selectors, point evaluation, serialization, matroids,
   edge weights, the Jones polynomial, and equivalence classes
+- `release_0_3.py`: ribbon graphs, strips, roots, numeric values, signed
+  graphs, inequality checks, and sparse coefficients
 
 Documentation examples are executed by `python docs/check_examples.py`.
 
@@ -97,8 +106,10 @@ Documentation examples are executed by `python docs/check_examples.py`.
 
 ```bash
 pytest -W error
+python -m mypy tuttepoly
 python docs/check_examples.py
 python -m sphinx -W --keep-going -b html docs docs/_build/html
+python benchmarks/run_benchmarks.py
 ```
 
 ## License

@@ -1,13 +1,14 @@
 """Multivariate Tutte, or random-cluster, polynomial with edge weights."""
 
 from __future__ import annotations
+from typing import Any
 
 import sympy as sp
 
 from tuttepoly.graph import Multigraph, from_networkx
 
 
-def multivariate_tutte(graph, weights=None, q=None):
+def multivariate_tutte(graph: Any, weights: Any=None, q: Any=None) -> Any:
     """Return the multivariate random-cluster partition function.
 
     .. math::
@@ -40,7 +41,7 @@ def multivariate_tutte(graph, weights=None, q=None):
     return sp.expand(value)
 
 
-def _edge_weights(graph: Multigraph, weights):
+def _edge_weights(graph: Multigraph, weights: Any) -> Any:
     v = sp.symbols("v")
     edges = list(graph.edges)
     if weights is None:
@@ -64,7 +65,7 @@ def _edge_weights(graph: Multigraph, weights):
     return [sp.sympify(value) for value in sequence]
 
 
-def _subset_sum(graph: Multigraph, weights, q):
+def _subset_sum(graph: Multigraph, weights: Any, q: Any) -> Any:
     edges = list(graph.edges)
     total = 0
     m = len(edges)
@@ -82,7 +83,7 @@ def _subset_sum(graph: Multigraph, weights, q):
     return total
 
 
-def _deletion(graph: Multigraph, weights, q):
+def _deletion(graph: Multigraph, weights: Any, q: Any) -> Any:
     if graph.size() == 0:
         return q ** graph.order()
     u, v = graph.edges[0]

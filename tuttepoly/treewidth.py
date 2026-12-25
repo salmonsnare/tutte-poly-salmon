@@ -1,6 +1,7 @@
 """Treewidth decomposition and a bag dynamic program for the Tutte polynomial."""
 
 from __future__ import annotations
+from typing import Any
 
 import networkx as nx
 import sympy as sp
@@ -9,7 +10,7 @@ from tuttepoly.graph import Multigraph, from_networkx
 from tuttepoly.poly import TuttePolynomial, X, Y
 
 
-def treewidth_decomposition(graph):
+def treewidth_decomposition(graph: Any) -> Any:
     """Return ``(width, bags, edges)`` for a tree decomposition.
 
     The decomposition is produced by the minimum fill-in heuristic on the
@@ -54,7 +55,7 @@ def tutte_treewidth(graph: Multigraph, max_width: int = 8) -> dict[tuple[int, in
     return TuttePolynomial(expression).table()
 
 
-def _tutte_from_random_cluster(graph: Multigraph, bags, decomposition_edges):
+def _tutte_from_random_cluster(graph: Multigraph, bags: Any, decomposition_edges: Any) -> Any:
     if graph.order() == 0:
         return sp.Integer(1)
     q, v = sp.symbols("q v")
@@ -64,7 +65,7 @@ def _tutte_from_random_cluster(graph: Multigraph, bags, decomposition_edges):
     return sp.expand(sp.cancel(sp.together(tutte)))
 
 
-def _random_cluster_dp(graph, bags, decomposition_edges, q, v):
+def _random_cluster_dp(graph: Any, bags: Any, decomposition_edges: Any, q: Any, v: Any) -> Any:
     tree = nx.Graph()
     tree.add_nodes_from(bags)
     tree.add_edges_from(decomposition_edges)
@@ -76,7 +77,7 @@ def _random_cluster_dp(graph, bags, decomposition_edges, q, v):
             if neighbour not in parent:
                 parent[neighbour] = node
                 order.append(neighbour)
-    children = {bag: [] for bag in bags}
+    children: dict[Any, list[Any]] = {bag: [] for bag in bags}
     depth = {root: 0}
     for bag in order:
         ancestor = parent[bag]
@@ -84,15 +85,15 @@ def _random_cluster_dp(graph, bags, decomposition_edges, q, v):
             children[ancestor].append(bag)
             depth[bag] = depth[ancestor] + 1
 
-    home = {bag: [] for bag in bags}
+    home: dict[Any, list[Any]] = {bag: [] for bag in bags}
     for index, (u, v_end) in enumerate(graph.edges):
         candidates = [bag for bag in bags if u in bag and v_end in bag]
         if not candidates:
             raise ValueError("tree decomposition does not cover an edge")
         home[max(candidates, key=lambda bag: depth[bag])].append(index)
 
-    tables = {}
-    vertex_sets = {}
+    tables: dict[Any, Any] = {}
+    vertex_sets: dict[Any, Any] = {}
     for bag in reversed(order):
         tables[bag], vertex_sets[bag] = _bag_table(
             graph, bag, children[bag], tables, vertex_sets, home, q, v
@@ -105,18 +106,18 @@ def _random_cluster_dp(graph, bags, decomposition_edges, q, v):
     return sp.expand(total)
 
 
-def _bag_table(graph, bag, child_bags, tables, vertex_sets, home, q, v):
+def _bag_table(graph: Any, bag: Any, child_bags: Any, tables: Any, vertex_sets: Any, home: Any, q: Any, v: Any) -> Any:
     bag_vertices = sorted(bag, key=str)
     if not child_bags:
         states = {tuple(range(len(bag_vertices))): sp.Integer(1)}
     else:
         states = None
-        present: list = []
+        present: list[Any] = []
         for child in child_bags:
             child_vertices = vertex_sets[child]
             kept = [vertex for vertex in child_vertices if vertex in bag]
             forgotten = [vertex for vertex in child_vertices if vertex not in bag]
-            projected = {}
+            projected: dict[Any, Any] = {}
             for partition, value in tables[child].items():
                 new_partition, factor = _forget_vertices(
                     partition, child_vertices, forgotten, q
@@ -136,7 +137,7 @@ def _bag_table(graph, bag, child_bags, tables, vertex_sets, home, q, v):
     return states, bag_vertices
 
 
-def _forget_vertices(partition, vertices, forgotten, q):
+def _forget_vertices(partition: Any, vertices: Any, forgotten: Any, q: Any) -> Any:
     factor = 1
     remaining_vertices = [vertex for vertex in vertices if vertex not in set(forgotten)]
     labels = []
@@ -154,20 +155,20 @@ def _forget_vertices(partition, vertices, forgotten, q):
     return _normalize(labels), factor
 
 
-def _join_tables(left, left_vertices, right, right_vertices):
+def _join_tables(left: Any, left_vertices: Any, right: Any, right_vertices: Any) -> Any:
     vertices = sorted(set(left_vertices) | set(right_vertices), key=str)
-    result = {}
+    result: dict[Any, Any] = {}
     for left_partition, left_value in left.items():
         for right_partition, right_value in right.items():
             parent = list(range(len(vertices)))
 
-            def find(index):
+            def find(index: Any) -> Any:
                 while parent[index] != index:
                     parent[index] = parent[parent[index]]
                     index = parent[index]
                 return index
 
-            def union(i, j):
+            def union(i: Any, j: Any) -> Any:
                 ri, rj = find(i), find(j)
                 if ri != rj:
                     parent[rj] = ri
@@ -187,8 +188,8 @@ def _join_tables(left, left_vertices, right, right_vertices):
     return result, vertices
 
 
-def _introduce_vertices(states, present, bag_vertices):
-    result = {}
+def _introduce_vertices(states: Any, present: Any, bag_vertices: Any) -> Any:
+    result: dict[Any, Any] = {}
     for partition, value in states.items():
         labels = []
         next_label = (max(partition) + 1) if partition else 0
@@ -207,8 +208,8 @@ def _introduce_vertices(states, present, bag_vertices):
     return result
 
 
-def _process_edge(states, bag_vertices, u, v, weight):
-    result = {}
+def _process_edge(states: Any, bag_vertices: Any, u: Any, v: Any, weight: Any) -> Any:
+    result: dict[Any, Any] = {}
     left = bag_vertices.index(u)
     right = bag_vertices.index(v)
     for partition, value in states.items():
@@ -225,8 +226,8 @@ def _process_edge(states, bag_vertices, u, v, weight):
     return result
 
 
-def _normalize(labels):
-    remap = {}
+def _normalize(labels: Any) -> Any:
+    remap: dict[Any, Any] = {}
     result = []
     for label in labels:
         if label not in remap:
