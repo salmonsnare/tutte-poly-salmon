@@ -13,7 +13,7 @@ class TuttePolynomial:
     The matrix entry ``coefficients[i, j]`` is the coefficient of ``x**i * y**j``.
     """
 
-    def __init__(self, coefficients: dict[tuple[int, int], int] | np.ndarray | sp.Poly) -> None:
+    def __init__(self, coefficients: dict[tuple[int, int], int] | np.ndarray[Any, Any] | sp.Poly) -> None:
         table = _as_table(coefficients)
         self._table = table
         self.coefficients = _table_to_matrix(table)
@@ -209,7 +209,7 @@ def _as_int(value: Any) -> int:
         return int(number)
     raise ValueError(f'Tutte coefficients must be integers, got {value!r}')
 
-def _table_to_matrix(table: dict[tuple[int, int], int]) -> np.ndarray:
+def _table_to_matrix(table: dict[tuple[int, int], int]) -> np.ndarray[Any, Any]:
     if not table:
         return np.zeros((1, 1), dtype=object)
     max_i = max((i for i, _j in table))

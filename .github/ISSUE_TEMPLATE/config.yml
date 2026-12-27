@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://salmonsnare.github.io/tutte-poly-salmon/
+    about: Read the published HTML documentation before opening an issue.
+  - name: Support guide
+    url: https://github.com/salmonsnare/tutte-poly-salmon/blob/main/SUPPORT.md
+    about: See where to ask questions, report bugs, and request features.
+  - name: Security policy
+    url: https://github.com/salmonsnare/tutte-poly-salmon/blob/main/SECURITY.md
+    about: Report vulnerabilities privately. Do not open a public issue.
