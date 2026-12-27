@@ -1,6 +1,9 @@
 Contributing
 ============
 
+The repository root file ``CONTRIBUTING.md`` describes project scope,
+development setup, issue reporting, and maintainer response expectations.
+
 Tests live in ``tests/`` and run with pytest. Warnings are treated as errors:
 
 .. code-block:: bash

@@ -9,7 +9,7 @@ description = "Tutte polynomials of finite multigraphs, specializations, and inv
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
-authors = [{name = "狸の中年"}]
+authors = [{name = "Tadachika Oki", email = "sakesnare@gmail.com"}]
 classifiers = [
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
@@ -41,6 +41,9 @@ tuttepoly = "tuttepoly.cli:main"
 [project.urls]
 Homepage = "https://github.com/salmonsnare/tutte-poly-salmon"
 Documentation = "https://salmonsnare.github.io/tutte-poly-salmon/"
+Repository = "https://github.com/salmonsnare/tutte-poly-salmon"
+Issues = "https://github.com/salmonsnare/tutte-poly-salmon/issues"
+Changelog = "https://github.com/salmonsnare/tutte-poly-salmon/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 include = ["tuttepoly*"]

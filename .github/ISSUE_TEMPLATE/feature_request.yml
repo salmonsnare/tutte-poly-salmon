@@ -1,0 +1,47 @@
+name: Feature request
+description: Propose a change that fits the Tutte polynomial scope of this library.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please read CONTRIBUTING.md before requesting a feature. Out-of-scope
+        requests may be declined.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What computation or workflow is missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the API, CLI, or documentation change you want.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Fit with project scope
+      description: How does this relate to Tutte polynomials, specializations, or inverse search?
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Papers, existing implementations, or examples, if any.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues for a duplicate.
+          required: true
+        - label: I agree to follow the Code of Conduct.
+          required: true

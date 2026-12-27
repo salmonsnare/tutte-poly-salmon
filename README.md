@@ -5,12 +5,16 @@ including loops and parallel edges. It returns a SymPy polynomial and an
 integer coefficient matrix, evaluates the usual specializations, and searches
 for example graphs with a prescribed Tutte polynomial.
 
+The project stays focused on those graph and matroid computations, a
+NetworkX-friendly Python API, and the `tuttepoly` command-line interface.
+
 Requires Python 3.10 or newer. Runtime dependencies are NetworkX, SymPy, and
 NumPy.
 
 ## Documentation
 
 - [HTML documentation](https://salmonsnare.github.io/tutte-poly-salmon/)
+- [Changelog](CHANGELOG.md)
 
 The sources are in [`docs/`](docs/index.rst). Build them with `bash docs/build.sh`.
 
@@ -111,6 +115,19 @@ python docs/check_examples.py
 python -m sphinx -W --keep-going -b html docs docs/_build/html
 python benchmarks/run_benchmarks.py
 ```
+
+## Contributing, community, security, and support
+
+- [Contributing](CONTRIBUTING.md): project scope, development setup, tests,
+  documentation checks, and pull request guidelines
+- [Code of Conduct](CODE_OF_CONDUCT.md): expected behavior and how to report
+  a violation
+- [Security](SECURITY.md): supported versions and private vulnerability
+  reporting
+- [Support](SUPPORT.md): questions, bugs, feature requests, and documentation
+
+This is a volunteer project with a single maintainer. See CONTRIBUTING.md for
+realistic response expectations.
 
 ## License
 
